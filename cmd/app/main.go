@@ -1,32 +1,32 @@
 package main
 
 import (
-	"fmt"
-	"net/http"
+	"context"
+	"log/slog"
 	"os"
+	"os/signal"
+	"syscall"
 
 	"qero/internal"
 
-	// Load environment variables
-	_ "go.leapkit.dev/core/tools/envload"
+	"go.leapkit.dev/core/env"
 )
 
 func main() {
-	sx := internal.New()
-	s, ok := sx.(interface {
-		Addr() string
-		Handler() http.Handler
-	})
+	slog.SetDefault(slog.New(slog.NewJSONHandler(os.Stdout, nil)))
 
-	if !ok {
-		fmt.Println("[error] invalid server instance")
-		os.Exit(1)
-		return
+	if err := env.Load(); err != nil {
+		slog.Error("loading .env file", "error", err)
 	}
 
-	fmt.Println("Server started at", s.Addr())
-	err := http.ListenAndServe(s.Addr(), s.Handler())
-	if err != nil {
-		fmt.Println("[error] starting app:", err)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	s := internal.New()
+	slog.Info("server started", "addr", s.Addr())
+
+	if err := s.ListenAndServe(ctx); err != nil {
+		slog.Error("server stopped", "error", err)
+		os.Exit(1)
 	}
 }

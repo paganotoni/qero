@@ -6,12 +6,13 @@ import (
 	"cmp"
 	"os"
 
-	"qero/internal/system/assets"
+	"qero/internal/system"
 
 	"go.leapkit.dev/core/server"
+	"go.leapkit.dev/core/server/session"
 )
 
-func New() any {
+func New() *server.Server {
 	// Creating a new server instance with the
 	// default host and port values.
 	r := server.New(
@@ -20,9 +21,10 @@ func New() any {
 		server.WithSession(
 			cmp.Or(os.Getenv("SESSION_SECRET"), "d720c059-9664-4980-8169-1158e167ae57"),
 			cmp.Or(os.Getenv("SESSION_NAME"), "leapkit_session"),
+			session.WithSecure(os.Getenv("GO_ENV") == "production"),
 		),
 
-		server.WithAssets(assets.Files, "/public"),
+		server.WithAssets(system.Assets, "/assets"),
 	)
 
 	r.HandleFunc("GET /{$}", landing)

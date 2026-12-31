@@ -3,21 +3,13 @@ package internal
 import (
 	"context"
 
-	"go.leapkit.dev/core/server"
+	"go.leapkit.dev/core/assets"
 	. "maragu.dev/gomponents"
 	. "maragu.dev/gomponents/html"
 )
 
 // page renders a full HTML page with the given content.
 func page(ctx context.Context, content Node) Node {
-	manager := server.Valuer(ctx).Value("assetManager").(interface {
-		Path(string) string
-	})
-
-	if manager == nil {
-		return content
-	}
-
 	return HTML(
 		Lang("en"),
 		Class("h-full"),
@@ -34,7 +26,7 @@ func page(ctx context.Context, content Node) Node {
 			),
 			Link(
 				Rel("stylesheet"),
-				Href(manager.Path("application.css")),
+				Href(assets.Path(ctx, "application.css")),
 			),
 			Script(
 				Src("https://unpkg.com/htmx.org@2.0.0"),
