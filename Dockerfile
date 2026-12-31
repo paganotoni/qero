@@ -1,9 +1,9 @@
-FROM golang:1.24-alpine AS builder
+FROM golang:1.27-alpine AS builder
 RUN apk --update add build-base
 
 WORKDIR /src/app
 
-ADD go.mod .
+ADD go.mod go.sum .
 RUN go mod download
 
 ADD . .
